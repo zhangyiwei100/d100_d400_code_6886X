@@ -144,3 +144,57 @@ def get_split_summary(
 
     return pd.DataFrame(rows)
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+from stock_volatility.data import get_project_root
+def load_feature_engineered_data(
+    filename: str = "feature_engineered_v1.csv"
+) -> pd.DataFrame:
+    """
+    Load the complete feature-engineered dataset for modelling.
+
+    Returns
+    -------
+    pd.DataFrame
+        Complete feature-engineered stock panel dataset.
+    """
+
+    data_path = (
+        get_project_root()
+        / "data"
+        / "processed"
+        / filename
+    )
+
+    if not data_path.exists():
+        raise FileNotFoundError(
+            f"Feature-engineered dataset not found: {data_path}"
+        )
+
+    df = pd.read_csv(
+        data_path,
+        parse_dates=["date"]
+    )
+
+    df = df.sort_values(
+        ["date", "ticker"]
+    ).reset_index(drop=True)
+
+    return df
