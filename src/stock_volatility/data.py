@@ -1,30 +1,30 @@
-"""Loading and validating stock-price data."""
+
+"""Functions for loading the project's raw dataset."""
 
 from pathlib import Path
 
 import pandas as pd
 
 
-_REQUIRED_COLUMNS = {"date", "close"}
+def get_project_root() -> Path:
+    """Return the root directory of the project."""
+    return Path(__file__).resolve().parents[2]
 
 
-def load_stock_data(path: str | Path) -> pd.DataFrame:
-    """Load a CSV with date and close columns, returning normalized, sorted data.
+def load_data() -> pd.DataFrame:
+    """Load the raw stock panel dataset."""
 
-    Extra columns are preserved. Column names are stripped and lowercased.
-    Invalid dates or non-positive/missing close values raise ``ValueError``.
-    """
-    frame = pd.read_csv(path)
-    frame.columns = [str(column).strip().lower() for column in frame.columns]
-    missing = _REQUIRED_COLUMNS.difference(frame.columns)
-    if missing:
-        raise ValueError(f"CSV is missing required columns: {', '.join(sorted(missing))}")
+    data_path = (
+        get_project_root()
+        / "data"
+        / "raw"
+        / "stock_panel_raw.csv"
+    )
 
-    frame["date"] = pd.to_datetime(frame["date"], errors="coerce")
-    frame["close"] = pd.to_numeric(frame["close"], errors="coerce")
-    if frame["date"].isna().any():
-        raise ValueError("Date column contains invalid or missing values")
-    if frame["close"].isna().any() or (frame["close"] <= 0).any():
-        raise ValueError("Close prices must be present and greater than zero")
+    if not data_path.is_file():
+        raise FileNotFoundError(
+            f"Raw dataset not found: {data_path}"
+        )
 
-    return frame.sort_values("date").reset_index(drop=True)
+    return pd.read_csv(data_path)
+
