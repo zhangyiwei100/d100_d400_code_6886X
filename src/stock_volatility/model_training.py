@@ -198,3 +198,102 @@ def load_feature_engineered_data(
     ).reset_index(drop=True)
 
     return df
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+from sklearn.base import BaseEstimator, RegressorMixin
+from sklearn.utils.validation import check_is_fitted
+from scipy.sparse import issparse
+
+
+class GammaElasticNetRegressor(RegressorMixin, BaseEstimator):
+    """Gamma GLM with elastic net regularisation."""
+
+    def __init__(
+        self,
+        alpha=0.1,
+        l1_ratio=0.5,
+        max_iter=1000
+    ):
+        self.alpha = alpha
+        self.l1_ratio = l1_ratio
+        self.max_iter = max_iter
+
+    def fit(self, X, y):
+        import statsmodels.api as sm
+
+        if issparse(X):
+            X = X.toarray()
+
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y, dtype=float).ravel()
+
+        if np.any(y <= 0):
+            raise ValueError("Gamma regression requires positive targets.")
+
+        self.n_features_in_ = X.shape[1]
+
+        # Add an intercept
+        X = np.column_stack([np.ones(len(X)), X])
+
+        # Exclude intercept from regularisation
+        penalty = np.full(X.shape[1], self.alpha)
+        penalty[0] = 0.0
+
+        model = sm.GLM(
+            y,
+            X,
+            family=sm.families.Gamma(
+                link=sm.families.links.Log()
+            )
+        )
+
+        start_params = np.zeros(X.shape[1])
+        start_params[0] = np.log(y.mean())
+
+        result = model.fit_regularized(
+            method="elastic_net",
+            alpha=penalty,
+            L1_wt=self.l1_ratio,
+            maxiter=self.max_iter,
+            start_params=start_params,
+            refit=False
+        )
+
+        self.intercept_ = result.params[0]
+        self.coef_ = result.params[1:]
+
+        return self
+
+    def predict(self, X):
+
+        check_is_fitted(self, ["coef_", "intercept_"])
+
+        if issparse(X):
+            X = X.toarray()
+
+        X = np.asarray(X, dtype=float)
+
+        return np.exp(
+            self.intercept_ + X @ self.coef_
+        )

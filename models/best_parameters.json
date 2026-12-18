@@ -1,0 +1,44 @@
+{
+    "P1_GLM": {
+        "features": [
+            "return_1d",
+            "return_lag_1",
+            "momentum_5d",
+            "volatility_5d",
+            "abs_return_1d",
+            "squared_return_1d",
+            "log_volume",
+            "volume_change_5d",
+            "market_return_1d",
+            "market_volatility_5d",
+            "ticker"
+        ],
+        "parameters": {
+            "model__alpha": 0.01,
+            "model__l1_ratio": 0.0
+        },
+        "cv_rmse": 0.019431421221476206
+    },
+    "P2_LGBM": {
+        "features": [
+            "return_1d",
+            "return_lag_1",
+            "momentum_5d",
+            "volatility_5d",
+            "abs_return_1d",
+            "squared_return_1d",
+            "log_volume",
+            "volume_change_5d",
+            "market_return_1d",
+            "market_volatility_5d",
+            "ticker"
+        ],
+        "parameters": {
+            "model__learning_rate": 0.03,
+            "model__min_child_weight": 0.001,
+            "model__n_estimators": 200,
+            "model__num_leaves": 7
+        },
+        "cv_rmse": 0.01980657768085068
+    }
+}
